@@ -79,7 +79,7 @@ def _d(*polis):
 
 
 def svg(color: str) -> str:
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -14 268 232" role="img" aria-label="JAB Productions">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -44 268 262" role="img" aria-label="JAB Productions">
   <defs><mask id="esténcil"><rect x="-10" y="-20" width="290" height="250" fill="#fff"/>
     <path d="{_d(*CORTES)}" fill="#000"/></mask></defs>
   <g fill="{color}" stroke="{color}" stroke-linejoin="round">
@@ -159,10 +159,24 @@ APP_SUB = "COSTA RICA"
 def png_app(tam: int, margen: float, con_texto: bool = True) -> Image.Image:
     S = tam * 4
     im = Image.new("RGB", (S, S), TINTA)
-    d = ImageDraw.Draw(im)
     alto = H if con_texto else 204
     esc = S * (1 - 2 * margen) / max(W, alto)
     ox, oy = (S - W * esc) / 2, (S - alto * esc) / 2 + 6 * esc
+    _pintar_app(im, ox, oy, esc, TINTA, con_texto)
+    return im.resize((tam, tam), Image.LANCZOS)
+
+
+def logo_jale(ancho: int) -> Image.Image:
+    """Logo "Jale al cine" en crema sobre fondo transparente (encabezado de la página)."""
+    esc = ancho * 4 / W
+    # el brazo abierto de la claqueta sube hasta y≈-40 en el espacio de diseño
+    im = Image.new("RGBA", (int((W + 6) * esc), int((H + 46) * esc)), (0, 0, 0, 0))
+    _pintar_app(im, 3 * esc, 42 * esc, esc, (0, 0, 0, 0), True)
+    return im.resize((im.width // 4, im.height // 4), Image.LANCZOS)
+
+
+def _pintar_app(im: Image.Image, ox: float, oy: float, esc: float, fondo, con_texto: bool):
+    d = ImageDraw.Draw(im)
 
     def t(p):
         return [(ox + x * esc, oy + y * esc) for x, y in p]
@@ -176,7 +190,7 @@ def png_app(tam: int, margen: float, con_texto: bool = True) -> Image.Image:
         mascara = _linea(texto, W * esc, h * esc)
         im.paste(PAPEL, (int(ox), int(oy + y * esc)), mascara)
     for p in APP_CORTES:
-        d.polygon(t(p), fill=TINTA)
+        d.polygon(t(p), fill=fondo)
     if con_texto:
         try:
             f = ImageFont.truetype("courbd.ttf", int(11 * esc))
@@ -185,7 +199,6 @@ def png_app(tam: int, margen: float, con_texto: bool = True) -> Image.Image:
         paso = W * esc / len(APP_SUB)
         for i, ch in enumerate(APP_SUB):
             d.text((ox + paso * (i + .5), oy + TEXTO_Y * esc), ch, font=f, fill=PAPEL, anchor="ms")
-    return im.resize((tam, tam), Image.LANCZOS)
 
 
 def main():
@@ -194,6 +207,8 @@ def main():
     (ICONOS / "jab-logo.svg").write_text(svg(TINTA), encoding="utf-8")
     (ICONOS / "jab-logo-claro.svg").write_text(svg(PAPEL), encoding="utf-8")
     png(512, .10).save(ICONOS / "jab-logo-512.png")
+    # Logo "Jale al cine" para el encabezado (doble resolución para pantallas retina)
+    logo_jale(640).save(ICONOS / "jale-logo-claro.png", optimize=True)
     # Ícono de la app "Jale al cine" (pantalla de inicio, pestaña del navegador)
     png_app(512, .10).save(ICONOS / "icon-512.png")
     png_app(192, .10).save(ICONOS / "icon-192.png")
