@@ -1,0 +1,74 @@
+name: Actualizar cartelera
+
+on:
+  schedule:
+    - cron: "0 12 * * *"   # 6:00 a. m. en Costa Rica (UTC-6)
+    - cron: "0 18 * * *"   # 12:00 m. d. en Costa Rica
+  workflow_dispatch:        # botón "Run workflow" para actualizar a mano
+    inputs:
+      cadenas:
+        description: "Cadenas a consultar (vacío = todas). Ej.: nova cinemark"
+        required: false
+        default: ""
+  push:
+    branches: [main]        # al cambiar el código, solo se vuelve a publicar
+    paths-ignore: ["data/**"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: cartelera
+  cancel-in-progress: false
+
+jobs:
+  scraper:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Consultar cines
+        env:
+          CADENAS: ${{ github.event.inputs.cadenas }}
+        run: python -m scraper.run $CADENAS   # run.py rechaza nombres desconocidos
+      - name: Guardar datos en el repositorio
+        run: |
+          git config user.name  "cartelera-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "Sin cambios en la cartelera."
+          else
+            git commit -m "Cartelera $(TZ=America/Costa_Rica date '+%Y-%m-%d %H:%M')"
+            git push
+          fi
+
+  publicar:
+    needs: scraper
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Armar sitio
+        run: |
+          mkdir _site
+          cp -r index.html styles.css app.js sw.js manifest.webmanifest icons data _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

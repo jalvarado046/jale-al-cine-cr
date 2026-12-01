@@ -1,0 +1,11 @@
+{
+  "_ayuda": "Títulos sin alias en scraper/alias.json. 'aproximado' = se unió por parecido; 'nuevo' = quedó como película aparte. Agregalos a alias.json para fijarlos.",
+  "titulos": [
+    {
+      "cadena": "ccm",
+      "titulo_crudo": "Cine entre lineas",
+      "asignado_a": "Cine entre lineas",
+      "tipo": "nuevo"
+    }
+  ]
+}

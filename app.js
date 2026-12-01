@@ -1,0 +1,265 @@
+/* Jale al cine CR — frontend estático. Solo lee data/cartelera.json. */
+(() => {
+  "use strict";
+
+  const TZ = "America/Costa_Rica";
+  const ZONAS = ["San José", "Heredia", "Alajuela", "Cartago", "Zona norte", "Guanacaste", "Limón"];
+  const CADENAS = { cinepolis: "Cinépolis", cinemark: "Cinemark", nova: "Nova", ccm: "CCM", magaly: "Magaly" };
+  const IDIOMAS = [["", "Todos"], ["es", "En español"], ["sub", "Subtitulada"]];
+  const PRONTO_MIN = 90;
+  const GUARDADO = "jale-filtros-v1";
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const sinTildes = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+  const base = { dia: null, vista: "peliculas", zona: "", cadenas: [], idioma: "", solo3d: false, vip: false, premium: false, ocultar: true, q: "" };
+  let st = { ...base, ...leer() };
+  let D = null; // datos
+  let cines = {}, pelis = {}, premium = new Set();
+
+  function leer() { try { return JSON.parse(localStorage.getItem(GUARDADO)) || {}; } catch { return {}; } }
+  function guardar() { const { q, dia, ...resto } = st; localStorage.setItem(GUARDADO, JSON.stringify(resto)); }
+
+  // ---------------------------------------------------------------- tiempo (hora de Costa Rica)
+  function ahora() {
+    const p = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+    const g = (t) => p.find((x) => x.type === t).value;
+    return { fecha: `${g("year")}-${g("month")}-${g("day")}`, min: +g("hour") * 60 + +g("minute") };
+  }
+  const minutos = (h) => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
+  const sumarDia = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  function hora12(h) {
+    let [a, b] = h.split(":").map(Number);
+    const suf = a >= 12 ? "pm" : "am";
+    a = a % 12 || 12;
+    return `${a}:${String(b).padStart(2, "0")}<small>${suf}</small>`;
+  }
+  function etiquetaDia(iso, hoy) {
+    const d = new Date(iso + "T12:00:00Z");
+    const corto = new Intl.DateTimeFormat("es-CR", { timeZone: "UTC", day: "numeric", month: "short" }).format(d).replace(".", "");
+    if (iso === hoy) return ["Hoy", corto];
+    if (iso === sumarDia(hoy, 1)) return ["Mañana", corto];
+    const sem = new Intl.DateTimeFormat("es-CR", { timeZone: "UTC", weekday: "short" }).format(d).replace(".", "");
+    return [sem, corto];
+  }
+  function haceCuanto(iso) {
+    if (!iso) return "nunca";
+    const t = new Date(iso);
+    const fmt = new Intl.DateTimeFormat("es-CR", { timeZone: TZ, weekday: "short", hour: "numeric", minute: "2-digit" }).format(t);
+    const horas = (Date.now() - t) / 36e5;
+    return horas < 1 ? `hace ${Math.max(1, Math.round(horas * 60))} min` : horas < 24 ? `hace ${Math.round(horas)} h (${fmt})` : fmt;
+  }
+  const duracion = (m) => (m ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min` : "");
+
+  // ---------------------------------------------------------------- carga
+  async function cargar(forzar = false) {
+    const btn = $("#refrescar");
+    btn.classList.add("girando");
+    try {
+      const r = await fetch("data/cartelera.json" + (forzar ? `?t=${Date.now()}` : ""), { cache: forzar ? "no-store" : "no-cache" });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      D = await r.json();
+      cines = Object.fromEntries(D.cines.map((c) => [c.id, c]));
+      pelis = Object.fromEntries(D.peliculas.map((p) => [p.id, { ...p, k: sinTildes(p.titulo) }]));
+      premium = new Set(D.salas_premium || []);
+      D.funciones.forEach((f) => { f.m = minutos(f.hora); f.esp = f.especial ? f.especial.split(" ") : []; });
+      pintarTodo();
+    } catch (e) {
+      $("#estado").innerHTML = `<span class="alerta">No se pudo cargar la cartelera</span> (${esc(e.message)}). ¿Sin conexión?`;
+    } finally {
+      btn.classList.remove("girando");
+    }
+  }
+
+  // ---------------------------------------------------------------- filtros
+  function pasa(f, hoy, ya, ignorarDia = false) {
+    const c = cines[f.cine];
+    if (!c) return false;
+    if (!ignorarDia && f.fecha !== st.dia) return false;
+    if (st.zona && c.zona !== st.zona) return false;
+    if (st.cadenas.length && !st.cadenas.includes(c.cadena)) return false;
+    if (st.idioma === "es" && !(f.idioma === "dob" || f.idioma === "esp")) return false;
+    if (st.idioma === "sub" && f.idioma !== "sub") return false;
+    if (st.solo3d && f.formato !== "3D") return false;
+    if (st.vip && !f.esp.includes("VIP")) return false;
+    if (st.premium && !f.esp.some((e) => premium.has(e))) return false;
+    if (st.ocultar && f.fecha === hoy && f.m <= ya) return false;
+    if (st.q) {
+      const q = sinTildes(st.q);
+      if (!pelis[f.pelicula]?.k.includes(q) && !sinTildes(c.nombre).includes(q)) return false;
+    }
+    return true;
+  }
+  function filtrosActivos() {
+    return [st.zona, st.cadenas.length, st.idioma, st.solo3d, st.vip, st.premium].filter(Boolean).length;
+  }
+
+  // ---------------------------------------------------------------- pintar
+  function pintarTodo() {
+    const { fecha: hoy } = ahora();
+    const dias = [...new Set(D.funciones.map((f) => f.fecha))].filter((d) => d >= hoy).sort();
+    if (!st.dia || !dias.includes(st.dia)) st.dia = dias[0] || hoy;
+    pintarEstado();
+    pintarDias(dias, hoy);
+    pintarFiltros();
+    pintarLista();
+    pintarCadenas();
+  }
+
+  function pintarEstado() {
+    const malas = Object.values(D.cadenas).filter((c) => !c.ok);
+    const gen = haceCuanto(D.generado);
+    $("#estado").innerHTML = `Cartelera actualizada <b>${esc(gen)}</b>` +
+      (malas.length ? ` · <span class="alerta">${malas.map((m) => esc(m.nombre)).join(", ")}: datos anteriores</span>` : "");
+  }
+
+  function pintarDias(dias, hoy) {
+    const porDia = {};
+    for (const [k, c] of Object.entries(D.cadenas)) for (const d of c.fechas || []) (porDia[d] ||= []).push(k);
+    const total = Object.keys(D.cadenas).length;
+    $("#dias").innerHTML = dias.map((d) => {
+      const [a, b] = etiquetaDia(d, hoy);
+      const n = (porDia[d] || []).length;
+      return `<button type="button" class="dia" data-dia="${d}" aria-pressed="${d === st.dia}" title="${n} de ${total} cines/cadenas publican este día">
+        <b>${esc(a)}</b><small>${esc(b)}</small><span class="puntos">${"●".repeat(n)}${"○".repeat(Math.max(0, total - n))}</span></button>`;
+    }).join("");
+    const faltan = Object.entries(D.cadenas).filter(([, c]) => !(c.fechas || []).includes(st.dia)).map(([, c]) => c.nombre);
+    $("#nota-dia").textContent = faltan.length ? `Sin horarios publicados este día: ${faltan.join(", ")}.` : "";
+  }
+
+  function chip(texto, activo, attrs = "", deshab = false) {
+    return `<button type="button" class="chip" aria-pressed="${!!activo}" ${attrs} ${deshab ? "disabled" : ""}>${esc(texto)}</button>`;
+  }
+  function pintarFiltros() {
+    const zonasCon = new Set(D.cines.map((c) => c.zona));
+    $("#f-zona").innerHTML = chip("Todas", !st.zona, 'data-zona=""') +
+      ZONAS.map((z) => chip(z, st.zona === z, `data-zona="${esc(z)}"`, !zonasCon.has(z))).join("");
+    $("#f-cadena").innerHTML = Object.entries(CADENAS).map(([k, n]) => chip(n, st.cadenas.includes(k), `data-cadena="${k}"`)).join("");
+    $("#f-idioma").innerHTML = IDIOMAS.map(([k, n]) => chip(n, st.idioma === k, `data-idioma="${k}"`)).join("");
+    $("#f-sala").innerHTML = chip("3D", st.solo3d, 'data-tog="solo3d"') + chip("VIP", st.vip, 'data-tog="vip"') +
+      chip("Premium (IMAX, 4DX, D-BOX, Macro XE…)", st.premium, 'data-tog="premium"');
+    $("#f-ocultar").checked = st.ocultar;
+    $("#filtros-activos").textContent = filtrosActivos() || "";
+    document.querySelectorAll(".vista button").forEach((b) => b.setAttribute("aria-selected", b.dataset.vista === st.vista));
+    if ($("#q").value !== st.q) $("#q").value = st.q;
+  }
+
+  function tags(f) {
+    const t = [];
+    if (f.idioma === "dob") t.push("DOB"); else if (f.idioma === "sub") t.push("SUB"); else if (f.idioma === "esp") t.push("ESP");
+    if (f.formato === "3D") t.push("<span class=inv>3D</span>");
+    for (const e of f.esp) t.push(`<span class=inv>${esc(e === "Macro XE" ? "MACRO" : e.toUpperCase())}</span>`);
+    return t.map((x) => (x.startsWith("<") ? x : `<span>${x}</span>`)).join("");
+  }
+  function botonHora(f, hoy, ya) {
+    const c = cines[f.cine];
+    const pasada = f.fecha === hoy && f.m <= ya;
+    const titulo = [f.sala, f.idioma === "dob" ? "Doblada" : f.idioma === "sub" ? "Subtitulada" : f.idioma === "esp" ? "En español" : "", f.formato, f.especial].filter(Boolean).join(" · ");
+    return `<a class="hora${pasada ? " pasada" : ""}" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(titulo)}"><span class="h">${hora12(f.hora)}</span><span class="tags">${tags(f)}</span></a>`;
+  }
+  const ordenCine = (a, b) => ZONAS.indexOf(cines[a].zona) - ZONAS.indexOf(cines[b].zona) || cines[a].nombre.localeCompare(cines[b].nombre, "es");
+
+  function agrupar(arr, clave) {
+    const m = new Map();
+    for (const x of arr) { const k = clave(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
+    return m;
+  }
+
+  function pintarLista() {
+    const { fecha: hoy, min: ya } = ahora();
+    const fs = D.funciones.filter((f) => pasa(f, hoy, ya));
+    const cont = $("#lista");
+    cont.className = `lista ${st.vista}`;
+    pintarPronto(hoy, ya);
+
+    if (!fs.length) { cont.innerHTML = $("#t-vacio").innerHTML; return; }
+
+    if (st.vista === "peliculas") {
+      const porPeli = [...agrupar(fs, (f) => f.pelicula)].sort((a, b) => pelis[a[0]].titulo.localeCompare(pelis[b[0]].titulo, "es"));
+      cont.innerHTML = porPeli.map(([pid, lista]) => {
+        const p = pelis[pid];
+        const sedes = [...agrupar(lista, (f) => f.cine)].sort((a, b) => ordenCine(a[0], b[0]));
+        const sede = ([cid, l]) => `<div class="sede"><p class="sede-nombre"><a href="${esc(cines[cid].url)}" target="_blank" rel="noopener">${esc(cines[cid].nombre)}</a><span class="z">${esc(cines[cid].zona)}</span></p>
+            <div class="horas">${l.map((f) => botonHora(f, hoy, ya)).join("")}</div></div>`;
+        const VISIBLES = 4;
+        const resto = sedes.length - VISIBLES;
+        return `<article class="cartel"><div class="cartel-interior">
+          <div class="cartel-cabeza"><div><h2>${esc(p.titulo)}</h2>
+            <p class="sub">${esc(duracion(p.duracion))}${p.duracion ? " · " : ""}${sedes.length} cine${sedes.length > 1 ? "s" : ""}</p></div>
+            <div class="sello"><span><b>${lista.length}</b>func.</span></div></div>
+          ${sedes.slice(0, resto > 1 ? VISIBLES : sedes.length).map(sede).join("")}
+          ${resto > 1 ? `<details class="mas"><summary>Ver ${resto} cines más</summary>${sedes.slice(VISIBLES).map(sede).join("")}</details>` : ""}
+        </div></article>`;
+      }).join("");
+    } else {
+      const porCine = [...agrupar(fs, (f) => f.cine)].sort((a, b) => ordenCine(a[0], b[0]));
+      let zonaActual = "";
+      cont.innerHTML = porCine.map(([cid, lista]) => {
+        const c = cines[cid];
+        const encabezado = c.zona !== zonaActual ? `<h2 class="zona-titulo">${esc((zonaActual = c.zona))}</h2>` : "";
+        const porPeli = [...agrupar(lista, (f) => f.pelicula)].sort((a, b) => pelis[a[0]].titulo.localeCompare(pelis[b[0]].titulo, "es"));
+        return `${encabezado}<article class="cartel"><div class="cartel-interior">
+          <div class="cartel-cabeza"><div><h2>${esc(c.nombre)}</h2>
+            <p class="sub">${esc(CADENAS[c.cadena] || c.cadena)} · ${esc(c.zona)} · <a href="${esc(c.url)}" target="_blank" rel="noopener">sitio del cine</a></p></div>
+            <div class="sello"><span><b>${porPeli.length}</b>pelis</span></div></div>
+          ${porPeli.map(([pid, l]) => `<div class="sede"><p class="sede-nombre">${esc(pelis[pid].titulo)} <span class="dur">${esc(duracion(pelis[pid].duracion))}</span></p>
+            <div class="horas">${l.map((f) => botonHora(f, hoy, ya)).join("")}</div></div>`).join("")}
+        </div></article>`;
+      }).join("");
+    }
+  }
+
+  function pintarPronto(hoy, ya) {
+    const sec = $("#pronto");
+    if (st.dia !== hoy) { sec.hidden = true; return; }
+    const prox = D.funciones
+      .filter((f) => f.fecha === hoy && f.m > ya && f.m - ya <= PRONTO_MIN && pasa({ ...f }, hoy, ya, true))
+      .sort((a, b) => a.m - b.m).slice(0, 14);
+    sec.hidden = !prox.length;
+    $("#pronto-lista").innerHTML = prox.map((f) => {
+      const c = cines[f.cine];
+      return `<a class="tarjeta-pronto" href="${esc(c.url)}" target="_blank" rel="noopener">
+        <span class="en">en <b>${f.m - ya} min</b> · ${hora12(f.hora)}</span>
+        <span class="t">${esc(pelis[f.pelicula].titulo)}</span>
+        <span class="c">${esc(c.nombre)}</span><span class="mini-tags">${tags(f)}</span></a>`;
+    }).join("");
+  }
+
+  function pintarCadenas() {
+    $("#cadenas").innerHTML = Object.values(D.cadenas).map((c) => `<tr>
+      <td>${esc(c.nombre)}</td>
+      <td>${c.ok ? "✔ al día" : `<span class="mal" title="${esc(c.error || "")}">✘ falló el último intento</span>`}<br>
+        <small>Datos de ${esc(haceCuanto(c.actualizado))}</small></td>
+      <td><small>${(c.fechas || []).length} día${(c.fechas || []).length === 1 ? "" : "s"} publicados</small></td></tr>`).join("");
+  }
+
+  // ---------------------------------------------------------------- eventos
+  function cambiar(cambios) { Object.assign(st, cambios); guardar(); pintarFiltros(); pintarLista(); }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    if (b.dataset.dia) { st.dia = b.dataset.dia; pintarTodo(); return; }
+    if (b.dataset.vista) return cambiar({ vista: b.dataset.vista });
+    if ("zona" in b.dataset) return cambiar({ zona: b.dataset.zona });
+    if (b.dataset.cadena) {
+      const k = b.dataset.cadena;
+      return cambiar({ cadenas: st.cadenas.includes(k) ? st.cadenas.filter((x) => x !== k) : [...st.cadenas, k] });
+    }
+    if ("idioma" in b.dataset) return cambiar({ idioma: b.dataset.idioma });
+    if (b.dataset.tog) return cambiar({ [b.dataset.tog]: !st[b.dataset.tog] });
+    if (b.id === "limpiar") return cambiar({ ...base, vista: st.vista, dia: st.dia, q: "" });
+    if (b.id === "refrescar") return cargar(true);
+  });
+  $("#f-ocultar").addEventListener("change", (e) => cambiar({ ocultar: e.target.checked }));
+  let tq;
+  $("#q").addEventListener("input", (e) => { clearTimeout(tq); tq = setTimeout(() => cambiar({ q: e.target.value.trim() }), 150); });
+
+  // refresca "empiezan pronto" y oculta funciones pasadas cada minuto
+  setInterval(() => { if (D && !document.hidden) { pintarEstado(); pintarLista(); } }, 60_000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && D) pintarTodo(); });
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  cargar();
+})();

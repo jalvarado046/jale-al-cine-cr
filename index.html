@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jale al cine CR</title>
+  <meta name="description" content="Todos los horarios de los cines de Costa Rica en un solo lugar.">
+  <meta name="theme-color" content="#151412">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Jale al cine">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@400;700&family=Limelight&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="grano" aria-hidden="true"></div>
+
+  <header class="marquesina">
+    <div class="tira" aria-hidden="true"></div>
+    <div class="letrero">
+      <svg class="mascota" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" fill="#f3efe4" stroke="#151412" stroke-width="7"/>
+        <g fill="#151412">
+          <circle cx="60" cy="22" r="8"/><circle cx="27" cy="44" r="8"/><circle cx="93" cy="44" r="8"/>
+          <circle cx="36" cy="86" r="7"/><circle cx="84" cy="86" r="7"/>
+        </g>
+        <g>
+          <ellipse cx="47" cy="58" rx="8" ry="12" fill="#151412"/>
+          <ellipse cx="73" cy="58" rx="8" ry="12" fill="#151412"/>
+          <path d="M47 58 L52 50 L54 56 Z" fill="#f3efe4"/>
+          <path d="M73 58 L78 50 L80 56 Z" fill="#f3efe4"/>
+        </g>
+        <path d="M40 76 Q60 98 80 76" fill="none" stroke="#151412" stroke-width="5" stroke-linecap="round"/>
+        <path d="M44 80 Q60 92 76 80 Q60 86 44 80Z" fill="#151412"/>
+      </svg>
+      <div>
+        <p class="presenta">— Toda la cartelera de Costa Rica —</p>
+        <h1>Jale al cine <span>CR</span></h1>
+      </div>
+    </div>
+    <div class="bombillos" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <section class="controles" aria-label="Buscar y filtrar">
+      <div class="fila-estado">
+        <p id="estado" class="estado" role="status">Cargando cartelera…</p>
+        <button id="refrescar" class="boton-sello" type="button" title="Volver a cargar los últimos datos publicados">↻ Refrescar</button>
+      </div>
+
+      <label class="buscador">
+        <span class="sr">Buscar película o cine</span>
+        <input id="q" type="search" placeholder="¿Qué película o qué cine?" autocomplete="off">
+      </label>
+
+      <nav id="dias" class="dias" aria-label="Día"></nav>
+      <p id="nota-dia" class="nota-dia"></p>
+
+      <div class="vista" role="tablist" aria-label="Vista">
+        <button type="button" role="tab" data-vista="peliculas">Por película</button>
+        <button type="button" role="tab" data-vista="cines">Por cine</button>
+      </div>
+
+      <details id="filtros" class="filtros">
+        <summary><span>Filtros</span> <span id="filtros-activos" class="contador"></span></summary>
+        <div class="grupo"><h3>Zona</h3><div id="f-zona" class="chips"></div></div>
+        <div class="grupo"><h3>Cadena</h3><div id="f-cadena" class="chips"></div></div>
+        <div class="grupo"><h3>Idioma</h3><div id="f-idioma" class="chips"></div></div>
+        <div class="grupo"><h3>Sala</h3><div id="f-sala" class="chips"></div></div>
+        <div class="grupo fila">
+          <label class="interruptor"><input id="f-ocultar" type="checkbox"> <span>Ocultar funciones que ya empezaron</span></label>
+          <button id="limpiar" type="button" class="link">Limpiar filtros</button>
+        </div>
+      </details>
+    </section>
+
+    <section id="pronto" class="pronto" aria-label="Empiezan pronto" hidden>
+      <h2 class="estrella"><span>¡Empiezan pronto!</span></h2>
+      <div id="pronto-lista" class="pronto-lista"></div>
+    </section>
+
+    <section id="lista" class="lista" aria-live="polite"></section>
+  </main>
+
+  <footer class="pie">
+    <h2>Boletería de datos</h2>
+    <table id="cadenas" class="cadenas"></table>
+    <p class="letra-chica">Los horarios se toman de los sitios públicos de cada cadena dos veces al día (6:00 a. m. y 12:00 m. d.).
+      Si una cadena falla, se muestran sus últimos datos buenos. Confirmá siempre en el sitio del cine antes de salir.</p>
+    <p class="letra-chica">“Refrescar” vuelve a cargar la última cartelera publicada; no consulta los cines.</p>
+  </footer>
+
+  <template id="t-vacio">
+    <div class="vacio">
+      <p class="vacio-titulo">¡Ups! Función cancelada</p>
+      <p>No hay funciones con esos filtros. Probá otro día o limpiá los filtros.</p>
+    </div>
+  </template>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

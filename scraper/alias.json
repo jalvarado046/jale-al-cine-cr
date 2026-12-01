@@ -1,0 +1,23 @@
+{
+  "_ayuda": "Clave = título que se muestra en la app. Lista = cómo lo escribe cada cadena. No importan mayúsculas, tildes ni signos. Revisá data/titulos_nuevos.json después de cada corrida.",
+  "Avengers: Doomsday": ["AVENGERS: DOOMSDAY", "Avengers Doomsday", "Avengers: Doomsday IFV"],
+  "Duna: Parte tres": ["DUNE: PARTE TRES", "Duna Parte 3", "Duna parte 3", "Dune Part Three"],
+  "Los juegos del hambre: Amanecer en la cosecha": ["HUNGER GAMES 6 AMANECER", "AMANECER EN LA COSECHA", "Hunger Games 6 Amanecer", "The Hunger Games: Sunrise on the Reaping"],
+  "Hechizo: Bienvenidos a Hexe": ["HECHIZO. BIENVENIDOS A HEXE", "Hechizo: Bievenidos a Hexed", "Hechizo"],
+  "Ramayana: El nacimiento de una leyenda": ["RAMAYANA: EL NACIMIENTO DE UNA LEYENDA", "Ramayana"],
+  "Ebenezer: Los fantasmas de la Navidad": ["EBENEZER: A CHRISTMAS CAROL", "Ebenezer", "Ebenezer fantasmas de Navidad"],
+  "La nueva Focker": ["LA NUEVA FOCKER"],
+  "Amor es el monstruo": ["AMOR ES EL MONSTRUO"],
+  "El gato con sombrero": ["EL GATO CON SOMBRERO"],
+  "Godzilla Minus Zero": [],
+  "Las aventuras de Cliff Booth": ["LAS AVENTURAS DE CLIFF BOOTH"],
+  "BTS World Tour 'Arirang' in Jakarta": ["BTS Arirang in Jakarta"],
+  "Las valientes de Dios": [],
+  "Terror en el Amazonas": [],
+  "El diablo sabe tu nombre": [],
+  "Cuentos gozosos: Relatos de pastores": [],
+  "Yorushika: \"Plagiarism\" en concierto": [],
+  "Cuba & Alaska": [],
+  "El gran arco": [],
+  "Hombres perdidos": []
+}
