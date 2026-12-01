@@ -7,7 +7,7 @@ GitHub Pages. Es gratis: no usa ninguna IA ni servicio pago.
 ## Cómo funciona
 
 ```
- GitHub Action (6:00 a. m. y 12:00 m. d. hora CR)
+ GitHub Action (~6:23 a. m. y ~12:23 p. m. hora CR; si GitHub la atrasa, corre un poco después)
    └─ python -m scraper.run
         ├─ scraper/nova.py       1 solicitud    (admin-ajax de WordPress → Vista)
         ├─ scraper/ccm.py        ~85 solicitudes (película → fechas → funciones)
