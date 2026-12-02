@@ -14,6 +14,18 @@
       "tipo": "nuevo"
     },
     {
+      "cadena": "ccm",
+      "titulo_crudo": "Cine entre lineas",
+      "asignado_a": "Cine entre lineas",
+      "tipo": "nuevo"
+    },
+    {
+      "cadena": "magaly",
+      "titulo_crudo": "Dama de las mil máscaras + Invisibles",
+      "asignado_a": "Dama de las mil máscaras + Invisibles",
+      "tipo": "nuevo"
+    },
+    {
       "cadena": "magaly",
       "titulo_crudo": "Josephine",
       "asignado_a": "Josephine",
@@ -23,6 +35,12 @@
       "cadena": "nova",
       "titulo_crudo": "LA NOCHE DE LOS 3 FUEGOS",
       "asignado_a": "La Noche de los 3 Fuegos",
+      "tipo": "nuevo"
+    },
+    {
+      "cadena": "ccm",
+      "titulo_crudo": "La Psicópata",
+      "asignado_a": "La Psicópata",
       "tipo": "nuevo"
     },
     {
@@ -38,6 +56,12 @@
       "tipo": "nuevo"
     },
     {
+      "cadena": "ccm",
+      "titulo_crudo": "Noche sin paz 2",
+      "asignado_a": "Noche sin paz 2",
+      "tipo": "nuevo"
+    },
+    {
       "cadena": "nova",
       "titulo_crudo": "RE-ESTRENO DUNE 1",
       "asignado_a": "Re-estreno Dune 1",
@@ -47,6 +71,12 @@
       "cadena": "nova",
       "titulo_crudo": "SPIDER-MAN: UN NUEVO (NUEVO) DÍA - VERSION EXTENDI",
       "asignado_a": "Spider-man: un Nuevo (nuevo) Día - Version Extendi",
+      "tipo": "nuevo"
+    },
+    {
+      "cadena": "ccm",
+      "titulo_crudo": "Spiderman:Un Nuevo Día Ext",
+      "asignado_a": "Spiderman:Un Nuevo Día Ext",
       "tipo": "nuevo"
     },
     {
