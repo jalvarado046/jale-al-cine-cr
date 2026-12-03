@@ -4,13 +4,13 @@
     {
       "cadena": "nova",
       "titulo_crudo": "CENIZA EN LA BOCA",
-      "asignado_a": "Ceniza en la Boca",
+      "asignado_a": "Ceniza en la boca",
       "tipo": "nuevo"
     },
     {
-      "cadena": "magaly",
+      "cadena": "cinepolis",
       "titulo_crudo": "Ceniza en la boca",
-      "asignado_a": "Ceniza en la Boca",
+      "asignado_a": "Ceniza en la boca",
       "tipo": "nuevo"
     },
     {
@@ -46,7 +46,13 @@
     {
       "cadena": "magaly",
       "titulo_crudo": "Josephine",
-      "asignado_a": "Josephine",
+      "asignado_a": "Josephine: Fragmentos de un crimen",
+      "tipo": "aproximado"
+    },
+    {
+      "cadena": "cinepolis",
+      "titulo_crudo": "Josephine: Fragmentos de un crimen",
+      "asignado_a": "Josephine: Fragmentos de un crimen",
       "tipo": "nuevo"
     },
     {
@@ -95,6 +101,12 @@
       "cadena": "cinepolis",
       "titulo_crudo": "Noche sin paz 2",
       "asignado_a": "Noche sin paz 2",
+      "tipo": "nuevo"
+    },
+    {
+      "cadena": "magaly",
+      "titulo_crudo": "Notas sobre un destierro + La casa del trueno",
+      "asignado_a": "Notas sobre un destierro + La casa del trueno",
       "tipo": "nuevo"
     },
     {
