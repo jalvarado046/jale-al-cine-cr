@@ -1,5 +1,5 @@
 /* Service worker: app disponible sin conexión con la última cartelera descargada. */
-const VERSION = "jale-v3";
+const VERSION = "jale-v4";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "manifest.webmanifest", "icons/jab-logo-claro.svg", "icons/jale-logo-claro.png",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];
 

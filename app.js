@@ -234,6 +234,102 @@
       <td><small>${(c.fechas || []).length} día${(c.fechas || []).length === 1 ? "" : "s"} publicados</small></td></tr>`).join("");
   }
 
+  // ---------------------------------------------------------------- sugerencias del buscador
+  // Al tocar el buscador: películas en cartelera el día elegido (respetando zona, cadena, etc.).
+  // Al escribir: las que coinciden + cines; y si una película no tiene funciones ese día, a cuál ir.
+  let sugs = [], activa = -1, abierta = false;
+
+  function sugerir(texto) {
+    const { fecha: hoy, min: ya } = ahora();
+    const t = sinTildes(texto).trim();
+    const palabras = t.split(/\s+/).filter(Boolean);
+    const coincide = (k) => palabras.every((p) => k.includes(p));
+    const rango = (k) => (k.startsWith(t) ? 0 : k.split(/\s+/).some((w) => w.startsWith(palabras[0])) ? 1 : 2);
+
+    const q = st.q; st.q = "";                       // las sugerencias ignoran la búsqueda actual
+    const fs = D.funciones.filter((f) => pasa(f, hoy, ya));
+    const futuras = t ? D.funciones.filter((f) => f.fecha >= hoy && !(f.fecha === hoy && f.m <= ya) && pasa(f, hoy, ya, true)) : [];
+    st.q = q;
+
+    const delDia = [...agrupar(fs, (f) => f.pelicula)].map(([pid, l]) => ({
+      tipo: "peli", titulo: pelis[pid].titulo, k: pelis[pid].k, n: l.length,
+      ncines: new Set(l.map((f) => f.cine)).size,
+      prox: st.dia === hoy ? l.reduce((a, f) => (!a || f.m < a.m ? f : a), null) : null,
+    })).filter((s) => !t || coincide(s.k))
+      .sort((a, b) => (t ? rango(a.k) - rango(b.k) : 0) || b.n - a.n);
+
+    if (!t) return delDia;
+
+    const yaEstan = new Set(delDia.map((s) => s.titulo));
+    const otroDia = [...agrupar(futuras, (f) => f.pelicula)]
+      .filter(([pid]) => !yaEstan.has(pelis[pid].titulo) && coincide(pelis[pid].k))
+      .map(([pid, l]) => ({ tipo: "otro", titulo: pelis[pid].titulo, k: pelis[pid].k, dia: l.map((f) => f.fecha).sort()[0] }))
+      .slice(0, 3);
+
+    const delCine = [...agrupar(fs, (f) => f.cine)]
+      .filter(([cid]) => coincide(sinTildes(cines[cid].nombre)))
+      .map(([cid, l]) => ({ tipo: "cine", titulo: cines[cid].nombre, k: sinTildes(cines[cid].nombre), n: l.length, zona: cines[cid].zona }))
+      .slice(0, 4);
+
+    return [...delDia.slice(0, 8), ...otroDia, ...delCine];
+  }
+
+  function resaltar(titulo, texto) {
+    const t = sinTildes(texto).trim();
+    const i = t ? sinTildes(titulo).indexOf(t) : -1;
+    if (i < 0) return esc(titulo);
+    return esc(titulo.slice(0, i)) + `<mark>${esc(titulo.slice(i, i + t.length))}</mark>` + esc(titulo.slice(i + t.length));
+  }
+
+  function pintarSugerencias() {
+    const ul = $("#sugerencias"), input = $("#q");
+    const mostrar = abierta && D;
+    ul.hidden = !mostrar;
+    input.setAttribute("aria-expanded", String(!!mostrar));
+    input.removeAttribute("aria-activedescendant");
+    if (!mostrar) return;
+    const { fecha: hoy } = ahora();
+    const texto = input.value;
+    const dia = etiquetaDia(st.dia, hoy);
+    const cuando = dia[0] === "Hoy" || dia[0] === "Mañana" ? dia[0].toLowerCase() : `el ${dia[0]} ${dia[1]}`;
+    if (!sugs.length) {
+      ul.innerHTML = `<li class="sug-vacia" role="presentation">${texto.trim() ? `Nada con “${esc(texto.trim())}” en la cartelera.` : `No hay funciones ${esc(cuando)} con estos filtros.`}</li>`;
+      return;
+    }
+    const encabezado = texto.trim() ? "" : `<li class="sug-titulo" role="presentation">En cartelera ${esc(cuando)} · ${sugs.length} películas</li>`;
+    ul.innerHTML = encabezado + sugs.map((s, i) => {
+      let det;
+      if (s.tipo === "cine") det = `<span class="sug-tipo">CINE</span>${esc(s.zona)} · <b>${s.n}</b> funciones ${esc(cuando)}`;
+      else if (s.tipo === "otro") { const [a, b] = etiquetaDia(s.dia, hoy); det = `Sin funciones ${esc(cuando)} · <b>hay ${esc(a === "Hoy" || a === "Mañana" ? a.toLowerCase() : `el ${a} ${b}`)}</b>`; }
+      else det = `<b>${s.n}</b> funciones · ${s.ncines} cine${s.ncines > 1 ? "s" : ""}${s.prox ? ` · próxima ${hora12(s.prox.hora).replace(/<\/?small>/g, "")}` : ""}`;
+      return `<li id="sug-${i}" class="sug ${s.tipo}" role="option" aria-selected="${i === activa}" data-i="${i}">
+        <span class="sug-t">${resaltar(s.titulo, texto)}</span><span class="sug-d">${det}</span></li>`;
+    }).join("");
+    if (activa >= 0) {
+      input.setAttribute("aria-activedescendant", `sug-${activa}`);
+      $(`#sug-${activa}`)?.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function abrirSugerencias() {
+    if (!D) return;
+    abierta = true; activa = -1;
+    sugs = sugerir($("#q").value);
+    pintarSugerencias();
+  }
+  function cerrarSugerencias() { abierta = false; activa = -1; pintarSugerencias(); }
+
+  function elegir(s) {
+    const input = $("#q");
+    input.value = s.titulo;
+    cerrarSugerencias();
+    input.blur(); // en el celular baja el teclado para ver los resultados
+    clearTimeout(tq);
+    if (s.tipo === "otro") { st.q = s.titulo; st.dia = s.dia; guardar(); pintarTodo(); }
+    else cambiar({ q: s.titulo });
+    $("#lista").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   // ---------------------------------------------------------------- eventos
   function cambiar(cambios) { Object.assign(st, cambios); guardar(); pintarFiltros(); pintarLista(); }
 
@@ -254,7 +350,36 @@
   });
   $("#f-ocultar").addEventListener("change", (e) => cambiar({ ocultar: e.target.checked }));
   let tq;
-  $("#q").addEventListener("input", (e) => { clearTimeout(tq); tq = setTimeout(() => cambiar({ q: e.target.value.trim() }), 150); });
+  const q = $("#q"), ulSug = $("#sugerencias");
+  q.addEventListener("input", (e) => {
+    abrirSugerencias();
+    clearTimeout(tq);
+    tq = setTimeout(() => cambiar({ q: e.target.value.trim() }), 150);
+  });
+  q.addEventListener("focus", abrirSugerencias);
+  q.addEventListener("blur", () => setTimeout(cerrarSugerencias, 120));
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!abierta) abrirSugerencias();
+      if (!sugs.length) return;
+      e.preventDefault();
+      activa = (activa + (e.key === "ArrowDown" ? 1 : -1) + sugs.length + 1) % (sugs.length + 1);
+      if (activa === sugs.length) activa = -1;
+      pintarSugerencias();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (activa >= 0 && sugs[activa]) elegir(sugs[activa]);
+      else { cerrarSugerencias(); q.blur(); }
+    } else if (e.key === "Escape") {
+      cerrarSugerencias();
+    }
+  });
+  // pointerdown + preventDefault: tocar una sugerencia no le quita el foco al buscador antes del click
+  ulSug.addEventListener("pointerdown", (e) => e.preventDefault());
+  ulSug.addEventListener("click", (e) => {
+    const li = e.target.closest(".sug");
+    if (li) elegir(sugs[+li.dataset.i]);
+  });
 
   // refresca "empiezan pronto" y oculta funciones pasadas cada minuto
   setInterval(() => { if (D && !document.hidden) { pintarEstado(); pintarLista(); } }, 60_000);

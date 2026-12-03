@@ -41,10 +41,12 @@
         <button id="refrescar" class="boton-sello" type="button" title="Volver a cargar los últimos datos publicados">↻ Refrescar</button>
       </div>
 
-      <label class="buscador">
-        <span class="sr">Buscar película o cine</span>
-        <input id="q" type="search" placeholder="¿Qué película o qué cine?" autocomplete="off">
-      </label>
+      <div class="buscador">
+        <label for="q" class="sr">Buscar película o cine</label>
+        <input id="q" type="search" placeholder="¿Qué película o qué cine?" autocomplete="off"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias">
+        <ul id="sugerencias" class="sugerencias" role="listbox" aria-label="Sugerencias" hidden></ul>
+      </div>
 
       <nav id="dias" class="dias" aria-label="Día"></nav>
       <p id="nota-dia" class="nota-dia"></p>
