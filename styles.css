@@ -106,7 +106,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sug-t mark { background: none; color: inherit; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 2px; }
 .sug-d { font: 12px/1.3 var(--mono); color: var(--gris); }
 .sug-d b { color: var(--tinta); }
-.sug-tipo { display: inline-block; font: 700 9px/1 var(--mono); letter-spacing: .1em; border: 1.5px solid currentColor; padding: 2px 4px; margin-right: 6px; vertical-align: 2px; }
+.sug-tipo { justify-self: start; font: 700 9px/1 var(--mono); letter-spacing: .14em; border: 1.5px solid currentColor; padding: 2px 5px 1px; }
 .sug.otro .sug-t { opacity: .75; }
 .sug[aria-selected="true"], .sug:hover { background: var(--tinta); color: var(--papel); }
 .sug[aria-selected="true"] .sug-d, .sug:hover .sug-d, .sug[aria-selected="true"] .sug-d b, .sug:hover .sug-d b { color: var(--gris-claro); }

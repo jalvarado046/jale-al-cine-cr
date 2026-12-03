@@ -16,7 +16,7 @@
   const base = { dia: null, vista: "peliculas", zona: "", cadenas: [], idioma: "", solo3d: false, vip: false, premium: false, ocultar: true, q: "" };
   let st = { ...base, ...leer() };
   let D = null; // datos
-  let cines = {}, pelis = {}, premium = new Set();
+  let cines = {}, pelis = {}, premium = new Set(), nombresCine = new Set();
 
   function leer() { try { return JSON.parse(localStorage.getItem(GUARDADO)) || {}; } catch { return {}; } }
   function guardar() { const { q, dia, ...resto } = st; localStorage.setItem(GUARDADO, JSON.stringify(resto)); }
@@ -61,6 +61,7 @@
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       D = await r.json();
       cines = Object.fromEntries(D.cines.map((c) => [c.id, c]));
+      nombresCine = new Set(D.cines.map((c) => sinTildes(c.nombre)));
       pelis = Object.fromEntries(D.peliculas.map((p) => [p.id, { ...p, k: sinTildes(p.titulo) }]));
       premium = new Set(D.salas_premium || []);
       D.funciones.forEach((f) => { f.m = minutos(f.hora); f.esp = f.especial ? f.especial.split(" ") : []; });
@@ -87,7 +88,9 @@
     if (st.ocultar && f.fecha === hoy && f.m <= ya) return false;
     if (st.q) {
       const q = sinTildes(st.q);
-      if (!pelis[f.pelicula]?.k.includes(q) && !sinTildes(c.nombre).includes(q)) return false;
+      const nombre = sinTildes(c.nombre);
+      if (nombresCine.has(q)) { if (nombre !== q) return false; }   // eligió un cine exacto
+      else if (!pelis[f.pelicula]?.k.includes(q) && !nombre.includes(q)) return false;
     }
     return true;
   }
@@ -235,30 +238,29 @@
   }
 
   // ---------------------------------------------------------------- sugerencias del buscador
-  // Al tocar el buscador: películas en cartelera el día elegido (respetando zona, cadena, etc.).
-  // Al escribir: las que coinciden + cines; y si una película no tiene funciones ese día, a cuál ir.
+  // Mientras se escribe (como Amazon): películas y cines que coinciden en el día elegido
+  // (respetando zona, cadena, etc.) y, si una película no tiene funciones ese día, cuándo sí.
   let sugs = [], activa = -1, abierta = false;
 
   function sugerir(texto) {
     const { fecha: hoy, min: ya } = ahora();
     const t = sinTildes(texto).trim();
+    if (!t) return [];
     const palabras = t.split(/\s+/).filter(Boolean);
     const coincide = (k) => palabras.every((p) => k.includes(p));
     const rango = (k) => (k.startsWith(t) ? 0 : k.split(/\s+/).some((w) => w.startsWith(palabras[0])) ? 1 : 2);
 
     const q = st.q; st.q = "";                       // las sugerencias ignoran la búsqueda actual
     const fs = D.funciones.filter((f) => pasa(f, hoy, ya));
-    const futuras = t ? D.funciones.filter((f) => f.fecha >= hoy && !(f.fecha === hoy && f.m <= ya) && pasa(f, hoy, ya, true)) : [];
+    const futuras = D.funciones.filter((f) => f.fecha >= hoy && !(f.fecha === hoy && f.m <= ya) && pasa(f, hoy, ya, true));
     st.q = q;
 
     const delDia = [...agrupar(fs, (f) => f.pelicula)].map(([pid, l]) => ({
       tipo: "peli", titulo: pelis[pid].titulo, k: pelis[pid].k, n: l.length,
       ncines: new Set(l.map((f) => f.cine)).size,
       prox: st.dia === hoy ? l.reduce((a, f) => (!a || f.m < a.m ? f : a), null) : null,
-    })).filter((s) => !t || coincide(s.k))
-      .sort((a, b) => (t ? rango(a.k) - rango(b.k) : 0) || b.n - a.n);
-
-    if (!t) return delDia;
+    })).filter((s) => coincide(s.k))
+      .sort((a, b) => rango(a.k) - rango(b.k) || b.n - a.n);
 
     const yaEstan = new Set(delDia.map((s) => s.titulo));
     const otroDia = [...agrupar(futuras, (f) => f.pelicula)]
@@ -269,9 +271,13 @@
     const delCine = [...agrupar(fs, (f) => f.cine)]
       .filter(([cid]) => coincide(sinTildes(cines[cid].nombre)))
       .map(([cid, l]) => ({ tipo: "cine", titulo: cines[cid].nombre, k: sinTildes(cines[cid].nombre), n: l.length, zona: cines[cid].zona }))
+      .sort((a, b) => rango(a.k) - rango(b.k))
       .slice(0, 4);
 
-    return [...delDia.slice(0, 8), ...otroDia, ...delCine];
+    // Si lo escrito se parece más a un cine ("cinep", "nova"), los cines van primero.
+    const cinesPrimero = delCine.length && (!delDia.length || rango(delCine[0].k) < rango(delDia[0].k));
+    const pelisSug = [...delDia.slice(0, 7), ...otroDia];
+    return cinesPrimero ? [...delCine, ...pelisSug] : [...pelisSug, ...delCine];
   }
 
   function resaltar(titulo, texto) {
@@ -283,7 +289,7 @@
 
   function pintarSugerencias() {
     const ul = $("#sugerencias"), input = $("#q");
-    const mostrar = abierta && D;
+    const mostrar = abierta && D && input.value.trim() !== "";
     ul.hidden = !mostrar;
     input.setAttribute("aria-expanded", String(!!mostrar));
     input.removeAttribute("aria-activedescendant");
@@ -293,17 +299,17 @@
     const dia = etiquetaDia(st.dia, hoy);
     const cuando = dia[0] === "Hoy" || dia[0] === "Mañana" ? dia[0].toLowerCase() : `el ${dia[0]} ${dia[1]}`;
     if (!sugs.length) {
-      ul.innerHTML = `<li class="sug-vacia" role="presentation">${texto.trim() ? `Nada con “${esc(texto.trim())}” en la cartelera.` : `No hay funciones ${esc(cuando)} con estos filtros.`}</li>`;
+      ul.innerHTML = `<li class="sug-vacia" role="presentation">Nada con “${esc(texto.trim())}” en la cartelera ${esc(cuando)}.</li>`;
       return;
     }
-    const encabezado = texto.trim() ? "" : `<li class="sug-titulo" role="presentation">En cartelera ${esc(cuando)} · ${sugs.length} películas</li>`;
-    ul.innerHTML = encabezado + sugs.map((s, i) => {
+    ul.innerHTML = sugs.map((s, i) => {
       let det;
-      if (s.tipo === "cine") det = `<span class="sug-tipo">CINE</span>${esc(s.zona)} · <b>${s.n}</b> funciones ${esc(cuando)}`;
+      if (s.tipo === "cine") det = `${esc(s.zona)} · <b>${s.n}</b> funciones ${esc(cuando)}`;
       else if (s.tipo === "otro") { const [a, b] = etiquetaDia(s.dia, hoy); det = `Sin funciones ${esc(cuando)} · <b>hay ${esc(a === "Hoy" || a === "Mañana" ? a.toLowerCase() : `el ${a} ${b}`)}</b>`; }
       else det = `<b>${s.n}</b> funciones · ${s.ncines} cine${s.ncines > 1 ? "s" : ""}${s.prox ? ` · próxima ${hora12(s.prox.hora).replace(/<\/?small>/g, "")}` : ""}`;
+      const etiqueta = s.tipo === "cine" ? "CINE" : "PELÍCULA";
       return `<li id="sug-${i}" class="sug ${s.tipo}" role="option" aria-selected="${i === activa}" data-i="${i}">
-        <span class="sug-t">${resaltar(s.titulo, texto)}</span><span class="sug-d">${det}</span></li>`;
+        <span class="sug-tipo">${etiqueta}</span><span class="sug-t">${resaltar(s.titulo, texto)}</span><span class="sug-d">${det}</span></li>`;
     }).join("");
     if (activa >= 0) {
       input.setAttribute("aria-activedescendant", `sug-${activa}`);
@@ -325,8 +331,10 @@
     cerrarSugerencias();
     input.blur(); // en el celular baja el teclado para ver los resultados
     clearTimeout(tq);
-    if (s.tipo === "otro") { st.q = s.titulo; st.dia = s.dia; guardar(); pintarTodo(); }
-    else cambiar({ q: s.titulo });
+    // película -> vista por película; cine -> vista por cine. Así llega directo a lo que tocó.
+    const vista = s.tipo === "cine" ? "cines" : "peliculas";
+    if (s.tipo === "otro") { Object.assign(st, { q: s.titulo, dia: s.dia, vista }); guardar(); pintarTodo(); }
+    else cambiar({ q: s.titulo, vista });
     $("#lista").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -357,7 +365,7 @@
     tq = setTimeout(() => cambiar({ q: e.target.value.trim() }), 150);
   });
   q.addEventListener("focus", abrirSugerencias);
-  q.addEventListener("blur", () => setTimeout(cerrarSugerencias, 120));
+  q.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== q) cerrarSugerencias(); }, 300));
   q.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       if (!abierta) abrirSugerencias();
@@ -374,11 +382,16 @@
       cerrarSugerencias();
     }
   });
-  // pointerdown + preventDefault: tocar una sugerencia no le quita el foco al buscador antes del click
-  ulSug.addEventListener("pointerdown", (e) => e.preventDefault());
-  ulSug.addEventListener("click", (e) => {
+  // Tocar una sugerencia: se elige al levantar el dedo (pointerup), no en "click". En celulares el
+  // navegador quita el foco del buscador ANTES del click y la lista se cerraba sin elegir nada.
+  // Si el dedo se desliza para hacer scroll, el navegador manda pointercancel y no se elige.
+  let tocada = null;
+  ulSug.addEventListener("pointerdown", (e) => { e.preventDefault(); tocada = e.target.closest(".sug"); });
+  ulSug.addEventListener("pointercancel", () => { tocada = null; });
+  ulSug.addEventListener("pointerup", (e) => {
     const li = e.target.closest(".sug");
-    if (li) elegir(sugs[+li.dataset.i]);
+    if (li && li === tocada) elegir(sugs[+li.dataset.i]);
+    tocada = null;
   });
 
   // refresca "empiezan pronto" y oculta funciones pasadas cada minuto
