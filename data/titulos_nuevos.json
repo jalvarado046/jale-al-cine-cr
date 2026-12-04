@@ -1,197 +1,80 @@
 {
-  "_ayuda": "Títulos sin alias en scraper/alias.json. 'aproximado' = se unió por parecido; 'nuevo' = quedó como película aparte. Agregalos a alias.json para fijarlos.",
+  "_ayuda": "Títulos que no están en scraper/alias.json. 'igual' / 'igual sin marcas' = mismo título (quitando RE, reestreno, Ext...), no hace falta hacer nada. 'aproximado' y 'aproximado por duración' = se unió por parecido: revisá que esté bien. 'nuevo' = quedó como película aparte; si es la misma que otra, agregalo a alias.json (o la palabra en inglés a '_palabras').",
   "titulos": [
     {
-      "cadena": "nova",
-      "titulo_crudo": "CENIZA EN LA BOCA",
-      "asignado_a": "Ceniza en la boca",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "cinepolis",
-      "titulo_crudo": "Ceniza en la boca",
-      "asignado_a": "Ceniza en la boca",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "cinemark",
-      "titulo_crudo": "Charlie el perro maravilla",
-      "asignado_a": "Charlie el perro maravilla",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "ccm",
-      "titulo_crudo": "Cine entre lineas",
-      "asignado_a": "Cine entre lineas",
-      "tipo": "nuevo"
-    },
-    {
       "cadena": "magaly",
-      "titulo_crudo": "Dama de las mil máscaras + Invisibles",
-      "asignado_a": "Dama de las mil máscaras + Invisibles",
-      "tipo": "nuevo"
+      "titulo_crudo": "Bigger than us + Apaguemos este incendio juntos",
+      "asignado_a": "Bigger than us + Apaguemos este incendio juntos",
+      "tipo": "nuevo",
+      "marcas": []
     },
     {
       "cadena": "cinemark",
       "titulo_crudo": "Duna Parte Uno RE",
-      "asignado_a": "Duna Parte Uno RE",
-      "tipo": "nuevo"
+      "asignado_a": "Duna: Parte Uno",
+      "tipo": "igual sin marcas",
+      "marcas": [
+        "reestreno"
+      ]
     },
     {
       "cadena": "ccm",
       "titulo_crudo": "Duna parte 1",
-      "asignado_a": "Duna parte 1",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "magaly",
-      "titulo_crudo": "Josephine",
-      "asignado_a": "Josephine: Fragmentos de un crimen",
-      "tipo": "aproximado"
-    },
-    {
-      "cadena": "cinepolis",
-      "titulo_crudo": "Josephine: Fragmentos de un crimen",
-      "asignado_a": "Josephine: Fragmentos de un crimen",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "nova",
-      "titulo_crudo": "LA NOCHE DE LOS 3 FUEGOS",
-      "asignado_a": "La Noche de los 3 Fuegos",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "cinemark",
-      "titulo_crudo": "La Psicopata",
-      "asignado_a": "La psicópata",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "ccm",
-      "titulo_crudo": "La Psicópata",
-      "asignado_a": "La psicópata",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "cinepolis",
-      "titulo_crudo": "La psicópata",
-      "asignado_a": "La psicópata",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "magaly",
-      "titulo_crudo": "La tierra explota + Cambiando la historia",
-      "asignado_a": "La tierra explota + Cambiando la historia",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "magaly",
-      "titulo_crudo": "Lejos del mundanal ruido",
-      "asignado_a": "Lejos del mundanal ruido",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "cinemark",
-      "titulo_crudo": "Noche sin Paz 2",
-      "asignado_a": "Noche sin paz 2",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "cinepolis",
-      "titulo_crudo": "Noche sin paz 2",
-      "asignado_a": "Noche sin paz 2",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "magaly",
-      "titulo_crudo": "Notas sobre un destierro + La casa del trueno",
-      "asignado_a": "Notas sobre un destierro + La casa del trueno",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "cinepolis",
-      "titulo_crudo": "Oldboy",
-      "asignado_a": "Oldboy",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "ccm",
-      "titulo_crudo": "One Piece",
-      "asignado_a": "One Piece: Doble aventura",
-      "tipo": "aproximado"
-    },
-    {
-      "cadena": "cinemark",
-      "titulo_crudo": "One Piece Doble Aventura",
-      "asignado_a": "One Piece: Doble aventura",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "cinepolis",
-      "titulo_crudo": "One Piece: Doble aventura",
-      "asignado_a": "One Piece: Doble aventura",
-      "tipo": "nuevo"
+      "asignado_a": "Duna: Parte Uno",
+      "tipo": "igual",
+      "marcas": []
     },
     {
       "cadena": "nova",
       "titulo_crudo": "RE-ESTRENO DUNE 1",
-      "asignado_a": "Re-estreno Dune 1",
-      "tipo": "nuevo"
+      "asignado_a": "Duna: Parte Uno",
+      "tipo": "igual sin marcas",
+      "marcas": [
+        "reestreno"
+      ]
     },
     {
       "cadena": "cinepolis",
       "titulo_crudo": "RE: Duna: Parte Uno",
-      "asignado_a": "RE: Duna: Parte Uno",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "cinemark",
-      "titulo_crudo": "Ratoncitos en Apuros",
-      "asignado_a": "Ratoncitos en apuros",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "cinepolis",
-      "titulo_crudo": "Ratoncitos en apuros",
-      "asignado_a": "Ratoncitos en apuros",
-      "tipo": "nuevo"
+      "asignado_a": "Duna: Parte Uno",
+      "tipo": "nuevo",
+      "marcas": [
+        "reestreno"
+      ]
     },
     {
       "cadena": "nova",
       "titulo_crudo": "SPIDER-MAN: UN NUEVO (NUEVO) DÍA - VERSION EXTENDI",
       "asignado_a": "Spider-Man: Un Nuevo (Nuevo) Día",
-      "tipo": "aproximado"
+      "tipo": "igual sin marcas",
+      "marcas": [
+        "version extendida"
+      ]
     },
     {
       "cadena": "cinepolis",
       "titulo_crudo": "Spider-Man: Un Nuevo (Nuevo) Día",
       "asignado_a": "Spider-Man: Un Nuevo (Nuevo) Día",
-      "tipo": "nuevo"
+      "tipo": "nuevo",
+      "marcas": []
     },
     {
       "cadena": "cinemark",
       "titulo_crudo": "SpiderMan New New Day RE",
-      "asignado_a": "SpiderMan New New Day RE",
-      "tipo": "nuevo"
+      "asignado_a": "Spider-Man: Un Nuevo (Nuevo) Día",
+      "tipo": "aproximado",
+      "marcas": [
+        "reestreno"
+      ]
     },
     {
       "cadena": "ccm",
       "titulo_crudo": "Spiderman:Un Nuevo Día Ext",
       "asignado_a": "Spider-Man: Un Nuevo (Nuevo) Día",
-      "tipo": "aproximado"
-    },
-    {
-      "cadena": "cinepolis",
-      "titulo_crudo": "Súper Canino",
-      "asignado_a": "Súper Canino",
-      "tipo": "nuevo"
-    },
-    {
-      "cadena": "magaly",
-      "titulo_crudo": "Victorian Psycho",
-      "asignado_a": "Victorian Psycho",
-      "tipo": "nuevo"
+      "tipo": "aproximado",
+      "marcas": [
+        "version extendida"
+      ]
     }
   ]
 }
