@@ -51,6 +51,9 @@
     return horas < 1 ? `hace ${Math.max(1, Math.round(horas * 60))} min` : horas < 24 ? `hace ${Math.round(horas)} h (${fmt})` : fmt;
   }
   const duracion = (m) => (m ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min` : "");
+  // Etiquetas de la película que detecta el scraper ("reestreno", "version extendida")
+  const NOMBRE_MARCA = { "reestreno": "Reestreno", "version extendida": "Versión extendida" };
+  const marcasHtml = (p) => (p.marcas || []).map((m) => `<span class="marca">${esc(NOMBRE_MARCA[m] || m)}</span>`).join("");
 
   // ---------------------------------------------------------------- carga
   async function cargar(forzar = false) {
@@ -62,7 +65,8 @@
       D = await r.json();
       cines = Object.fromEntries(D.cines.map((c) => [c.id, c]));
       nombresCine = new Set(D.cines.map((c) => sinTildes(c.nombre)));
-      pelis = Object.fromEntries(D.peliculas.map((p) => [p.id, { ...p, k: sinTildes(p.titulo) }]));
+      // k = texto en el que se busca: título + marcas (así "reestreno" encuentra los reestrenos)
+      pelis = Object.fromEntries(D.peliculas.map((p) => [p.id, { ...p, k: sinTildes([p.titulo, ...(p.marcas || [])].join(" ")) }]));
       premium = new Set(D.salas_premium || []);
       D.funciones.forEach((f) => { f.m = minutos(f.hora); f.esp = f.especial ? f.especial.split(" ") : []; });
       pintarTodo();
@@ -188,7 +192,7 @@
         const VISIBLES = 4;
         const resto = sedes.length - VISIBLES;
         return `<article class="cartel"><div class="cartel-interior">
-          <div class="cartel-cabeza"><div><h2>${esc(p.titulo)}</h2>
+          <div class="cartel-cabeza"><div>${p.marcas?.length ? `<p class="marcas">${marcasHtml(p)}</p>` : ""}<h2>${esc(p.titulo)}</h2>
             <p class="sub">${esc(duracion(p.duracion))}${p.duracion ? " · " : ""}${sedes.length} cine${sedes.length > 1 ? "s" : ""}</p></div>
             <div class="sello"><span><b>${lista.length}</b>func.</span></div></div>
           ${sedes.slice(0, resto > 1 ? VISIBLES : sedes.length).map(sede).join("")}
@@ -206,7 +210,7 @@
           <div class="cartel-cabeza"><div><h2>${esc(c.nombre)}</h2>
             <p class="sub">${esc(CADENAS[c.cadena] || c.cadena)} · ${esc(c.zona)} · <a href="${esc(c.url)}" target="_blank" rel="noopener">sitio del cine</a></p></div>
             <div class="sello"><span><b>${porPeli.length}</b>pelis</span></div></div>
-          ${porPeli.map(([pid, l]) => `<div class="sede"><p class="sede-nombre">${esc(pelis[pid].titulo)} <span class="dur">${esc(duracion(pelis[pid].duracion))}</span></p>
+          ${porPeli.map(([pid, l]) => `<div class="sede"><p class="sede-nombre">${esc(pelis[pid].titulo)} ${marcasHtml(pelis[pid])}<span class="dur">${esc(duracion(pelis[pid].duracion))}</span></p>
             <div class="horas">${l.map((f) => botonHora(f, hoy, ya)).join("")}</div></div>`).join("")}
         </div></article>`;
       }).join("");
@@ -256,7 +260,7 @@
     st.q = q;
 
     const delDia = [...agrupar(fs, (f) => f.pelicula)].map(([pid, l]) => ({
-      tipo: "peli", titulo: pelis[pid].titulo, k: pelis[pid].k, n: l.length,
+      tipo: "peli", pid, titulo: pelis[pid].titulo, k: pelis[pid].k, n: l.length,
       ncines: new Set(l.map((f) => f.cine)).size,
       prox: st.dia === hoy ? l.reduce((a, f) => (!a || f.m < a.m ? f : a), null) : null,
     })).filter((s) => coincide(s.k))
@@ -265,7 +269,7 @@
     const yaEstan = new Set(delDia.map((s) => s.titulo));
     const otroDia = [...agrupar(futuras, (f) => f.pelicula)]
       .filter(([pid]) => !yaEstan.has(pelis[pid].titulo) && coincide(pelis[pid].k))
-      .map(([pid, l]) => ({ tipo: "otro", titulo: pelis[pid].titulo, k: pelis[pid].k, dia: l.map((f) => f.fecha).sort()[0] }))
+      .map(([pid, l]) => ({ tipo: "otro", pid, titulo: pelis[pid].titulo, k: pelis[pid].k, dia: l.map((f) => f.fecha).sort()[0] }))
       .slice(0, 3);
 
     const delCine = [...agrupar(fs, (f) => f.cine)]
@@ -309,7 +313,7 @@
       else det = `<b>${s.n}</b> funciones · ${s.ncines} cine${s.ncines > 1 ? "s" : ""}${s.prox ? ` · próxima ${hora12(s.prox.hora).replace(/<\/?small>/g, "")}` : ""}`;
       const etiqueta = s.tipo === "cine" ? "CINE" : "PELÍCULA";
       return `<li id="sug-${i}" class="sug ${s.tipo}" role="option" aria-selected="${i === activa}" data-i="${i}">
-        <span class="sug-tipo">${etiqueta}</span><span class="sug-t">${resaltar(s.titulo, texto)}</span><span class="sug-d">${det}</span></li>`;
+        <span class="sug-etiquetas"><span class="sug-tipo">${etiqueta}</span>${s.pid ? marcasHtml(pelis[s.pid]) : ""}</span><span class="sug-t">${resaltar(s.titulo, texto)}</span><span class="sug-d">${det}</span></li>`;
     }).join("");
     if (activa >= 0) {
       input.setAttribute("aria-activedescendant", `sug-${activa}`);

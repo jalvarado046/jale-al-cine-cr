@@ -126,14 +126,20 @@ def unir() -> dict:
         }
 
     norm = Normalizador()
-    mapa = norm.resolver(sorted({(cad, fn["titulo"]) for cad, fn in crudas}))
+    # una duración por (cadena, título): sirve de desempate al comparar títulos parecidos
+    durs: dict[tuple[str, str], int | None] = {}
+    for cad, fn in crudas:
+        if durs.get((cad, fn["titulo"])) is None:
+            durs[(cad, fn["titulo"])] = fn.get("duracion")
+    mapa = norm.resolver(sorted(((c, t, d) for (c, t), d in durs.items()), key=lambda x: (x[0], x[1])))
 
     peliculas: dict[str, dict] = {}
     funciones, vistas = [], set()
     for cad, fn in sorted(crudas, key=lambda x: PRIORIDAD.index(x[0])):
         titulo = mapa[(cad, fn["titulo"])]
         pid = slug(titulo)
-        p = peliculas.setdefault(pid, {"id": pid, "titulo": titulo, "duracion": None, "cadenas": []})
+        p = peliculas.setdefault(pid, {"id": pid, "titulo": titulo, "duracion": None, "cadenas": [],
+                                       "marcas": sorted(norm.marcas.get(titulo, ()))})
         if p["duracion"] is None and fn.get("duracion"):
             p["duracion"] = int(fn["duracion"])
         if cad not in p["cadenas"]:
@@ -160,10 +166,14 @@ def unir() -> dict:
 
     nuevos = sorted(norm.nuevos.values(), key=lambda x: x["titulo_crudo"])
     _escribir(DATA / "titulos_nuevos.json", {
-        "_ayuda": "Títulos sin alias en scraper/alias.json. 'aproximado' = se unió por parecido; "
-                  "'nuevo' = quedó como película aparte. Agregalos a alias.json para fijarlos.",
+        "_ayuda": "Títulos que no están en scraper/alias.json. 'igual' / 'igual sin marcas' = mismo título "
+                  "(quitando RE, reestreno, Ext...), no hace falta hacer nada. 'aproximado' y 'aproximado por "
+                  "duración' = se unió por parecido: revisá que esté bien. 'nuevo' = quedó como película aparte; "
+                  "si es la misma que otra, agregalo a alias.json (o la palabra en inglés a '_palabras').",
         "titulos": nuevos})
     for n in nuevos:
+        if n["tipo"].startswith("igual"):
+            continue
         msg = f"Título sin alias [{n['cadena']}] '{n['titulo_crudo']}' → {n['tipo']}: '{n['asignado_a']}'"
         log.warning("  %s", msg)
         _gh("notice", msg)
