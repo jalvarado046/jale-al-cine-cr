@@ -9,6 +9,13 @@
       "marcas": []
     },
     {
+      "cadena": "magaly",
+      "titulo_crudo": "Carmela y los caminantes",
+      "asignado_a": "Carmela y los caminantes",
+      "tipo": "nuevo",
+      "marcas": []
+    },
+    {
       "cadena": "cinemark",
       "titulo_crudo": "Duna Parte Uno RE",
       "asignado_a": "Duna: Parte Uno",
@@ -82,6 +89,20 @@
       "marcas": [
         "version extendida"
       ]
+    },
+    {
+      "cadena": "ccm",
+      "titulo_crudo": "Un Clásico infantil",
+      "asignado_a": "Un Clásico infantil",
+      "tipo": "nuevo",
+      "marcas": []
+    },
+    {
+      "cadena": "magaly",
+      "titulo_crudo": "¡Hola, Frida!",
+      "asignado_a": "¡Hola, Frida!",
+      "tipo": "nuevo",
+      "marcas": []
     }
   ]
 }
