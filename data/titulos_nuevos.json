@@ -39,6 +39,20 @@
       "marcas": []
     },
     {
+      "cadena": "magaly",
+      "titulo_crudo": "Minotauro",
+      "asignado_a": "Minotauro",
+      "tipo": "nuevo",
+      "marcas": []
+    },
+    {
+      "cadena": "magaly",
+      "titulo_crudo": "Piel de asno",
+      "asignado_a": "Piel de asno",
+      "tipo": "nuevo",
+      "marcas": []
+    },
+    {
       "cadena": "nova",
       "titulo_crudo": "RE-ESTRENO DUNE 1",
       "asignado_a": "Duna: Parte Uno",
@@ -64,6 +78,13 @@
       "marcas": [
         "version extendida"
       ]
+    },
+    {
+      "cadena": "magaly",
+      "titulo_crudo": "Siempre soy tu animal materno",
+      "asignado_a": "Siempre soy tu animal materno",
+      "tipo": "nuevo",
+      "marcas": []
     },
     {
       "cadena": "cinepolis",
