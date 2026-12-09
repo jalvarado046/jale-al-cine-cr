@@ -2,6 +2,13 @@
   "_ayuda": "Títulos que no están en scraper/alias.json. 'igual' / 'igual sin marcas' = mismo título (quitando RE, reestreno, Ext...), no hace falta hacer nada. 'aproximado' y 'aproximado por duración' = se unió por parecido: revisá que esté bien. 'nuevo' = quedó como película aparte; si es la misma que otra, agregalo a alias.json (o la palabra en inglés a '_palabras').",
   "titulos": [
     {
+      "cadena": "cinepolis",
+      "titulo_crudo": "Atrápelo quien pueda",
+      "asignado_a": "Atrápelo quien pueda",
+      "tipo": "nuevo",
+      "marcas": []
+    },
+    {
       "cadena": "magaly",
       "titulo_crudo": "Bigger than us + Apaguemos este incendio juntos",
       "asignado_a": "Bigger than us + Apaguemos este incendio juntos",
@@ -39,6 +46,27 @@
       "marcas": []
     },
     {
+      "cadena": "cinepolis",
+      "titulo_crudo": "El pequeño ninja",
+      "asignado_a": "El pequeño ninja",
+      "tipo": "nuevo",
+      "marcas": []
+    },
+    {
+      "cadena": "cinepolis",
+      "titulo_crudo": "El ángel guardián",
+      "asignado_a": "El ángel guardián",
+      "tipo": "nuevo",
+      "marcas": []
+    },
+    {
+      "cadena": "cinepolis",
+      "titulo_crudo": "Godzilla Minus Zero-Minus Color",
+      "asignado_a": "Godzilla Minus Zero-Minus Color",
+      "tipo": "nuevo",
+      "marcas": []
+    },
+    {
       "cadena": "magaly",
       "titulo_crudo": "Minotauro",
       "asignado_a": "Minotauro",
@@ -62,6 +90,24 @@
       ]
     },
     {
+      "cadena": "nova",
+      "titulo_crudo": "RE-ESTRENO DUNE 2",
+      "asignado_a": "Duna: Parte Dos",
+      "tipo": "igual sin marcas",
+      "marcas": [
+        "reestreno"
+      ]
+    },
+    {
+      "cadena": "cinepolis",
+      "titulo_crudo": "RE: Duna: Parte Dos",
+      "asignado_a": "Duna: Parte Dos",
+      "tipo": "nuevo",
+      "marcas": [
+        "reestreno"
+      ]
+    },
+    {
       "cadena": "cinepolis",
       "titulo_crudo": "RE: Duna: Parte Uno",
       "asignado_a": "Duna: Parte Uno",
@@ -69,6 +115,22 @@
       "marcas": [
         "reestreno"
       ]
+    },
+    {
+      "cadena": "cinepolis",
+      "titulo_crudo": "RE: Realmente amor",
+      "asignado_a": "Realmente amor",
+      "tipo": "nuevo",
+      "marcas": [
+        "reestreno"
+      ]
+    },
+    {
+      "cadena": "nova",
+      "titulo_crudo": "SIEMPRE SOY UN ANIMAL MATERNO",
+      "asignado_a": "Siempre Soy un Animal Materno",
+      "tipo": "nuevo",
+      "marcas": []
     },
     {
       "cadena": "nova",
@@ -82,8 +144,8 @@
     {
       "cadena": "magaly",
       "titulo_crudo": "Siempre soy tu animal materno",
-      "asignado_a": "Siempre soy tu animal materno",
-      "tipo": "nuevo",
+      "asignado_a": "Siempre Soy un Animal Materno",
+      "tipo": "aproximado",
       "marcas": []
     },
     {
@@ -110,6 +172,13 @@
       "marcas": [
         "version extendida"
       ]
+    },
+    {
+      "cadena": "cinepolis",
+      "titulo_crudo": "Títere Siniestro",
+      "asignado_a": "Títere Siniestro",
+      "tipo": "nuevo",
+      "marcas": []
     },
     {
       "cadena": "ccm",
