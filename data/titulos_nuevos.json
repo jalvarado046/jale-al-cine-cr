@@ -33,13 +33,6 @@
     },
     {
       "cadena": "ccm",
-      "titulo_crudo": "Duna parte 1",
-      "asignado_a": "Duna parte 1",
-      "tipo": "nuevo",
-      "marcas": []
-    },
-    {
-      "cadena": "ccm",
       "titulo_crudo": "Duna parte 2",
       "asignado_a": "Duna: Parte Dos",
       "tipo": "igual",
@@ -103,15 +96,6 @@
     },
     {
       "cadena": "nova",
-      "titulo_crudo": "RE-ESTRENO DUNE 1",
-      "asignado_a": "Duna parte 1",
-      "tipo": "igual sin marcas",
-      "marcas": [
-        "reestreno"
-      ]
-    },
-    {
-      "cadena": "nova",
       "titulo_crudo": "RE-ESTRENO DUNE 2",
       "asignado_a": "Duna: Parte Dos",
       "tipo": "igual sin marcas",
@@ -143,15 +127,6 @@
       "asignado_a": "Siempre soy tu animal materno",
       "tipo": "aproximado",
       "marcas": []
-    },
-    {
-      "cadena": "nova",
-      "titulo_crudo": "SPIDER-MAN: UN NUEVO (NUEVO) DÍA - VERSION EXTENDI",
-      "asignado_a": "Spider-Man: Un Nuevo (Nuevo) Día",
-      "tipo": "igual sin marcas",
-      "marcas": [
-        "version extendida"
-      ]
     },
     {
       "cadena": "cinepolis",
