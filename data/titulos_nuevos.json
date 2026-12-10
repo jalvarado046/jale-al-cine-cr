@@ -24,8 +24,8 @@
     },
     {
       "cadena": "cinemark",
-      "titulo_crudo": "Duna Parte Uno RE",
-      "asignado_a": "Duna: Parte Uno",
+      "titulo_crudo": "Duna Parte Dos RE",
+      "asignado_a": "Duna: Parte Dos",
       "tipo": "igual sin marcas",
       "marcas": [
         "reestreno"
@@ -34,7 +34,21 @@
     {
       "cadena": "ccm",
       "titulo_crudo": "Duna parte 1",
-      "asignado_a": "Duna: Parte Uno",
+      "asignado_a": "Duna parte 1",
+      "tipo": "nuevo",
+      "marcas": []
+    },
+    {
+      "cadena": "ccm",
+      "titulo_crudo": "Duna parte 2",
+      "asignado_a": "Duna: Parte Dos",
+      "tipo": "igual",
+      "marcas": []
+    },
+    {
+      "cadena": "cinemark",
+      "titulo_crudo": "El Angel Guardian",
+      "asignado_a": "El ángel guardián",
       "tipo": "igual",
       "marcas": []
     },
@@ -60,6 +74,13 @@
       "marcas": []
     },
     {
+      "cadena": "cinemark",
+      "titulo_crudo": "Godzilla Minus Zero Minus Color",
+      "asignado_a": "Godzilla Minus Zero-Minus Color",
+      "tipo": "igual",
+      "marcas": []
+    },
+    {
       "cadena": "cinepolis",
       "titulo_crudo": "Godzilla Minus Zero-Minus Color",
       "asignado_a": "Godzilla Minus Zero-Minus Color",
@@ -67,7 +88,7 @@
       "marcas": []
     },
     {
-      "cadena": "magaly",
+      "cadena": "cinepolis",
       "titulo_crudo": "Minotauro",
       "asignado_a": "Minotauro",
       "tipo": "nuevo",
@@ -83,7 +104,7 @@
     {
       "cadena": "nova",
       "titulo_crudo": "RE-ESTRENO DUNE 1",
-      "asignado_a": "Duna: Parte Uno",
+      "asignado_a": "Duna parte 1",
       "tipo": "igual sin marcas",
       "marcas": [
         "reestreno"
@@ -109,15 +130,6 @@
     },
     {
       "cadena": "cinepolis",
-      "titulo_crudo": "RE: Duna: Parte Uno",
-      "asignado_a": "Duna: Parte Uno",
-      "tipo": "nuevo",
-      "marcas": [
-        "reestreno"
-      ]
-    },
-    {
-      "cadena": "cinepolis",
       "titulo_crudo": "RE: Realmente amor",
       "asignado_a": "Realmente amor",
       "tipo": "nuevo",
@@ -128,8 +140,8 @@
     {
       "cadena": "nova",
       "titulo_crudo": "SIEMPRE SOY UN ANIMAL MATERNO",
-      "asignado_a": "Siempre Soy un Animal Materno",
-      "tipo": "nuevo",
+      "asignado_a": "Siempre soy tu animal materno",
+      "tipo": "aproximado",
       "marcas": []
     },
     {
@@ -142,10 +154,10 @@
       ]
     },
     {
-      "cadena": "magaly",
+      "cadena": "cinepolis",
       "titulo_crudo": "Siempre soy tu animal materno",
-      "asignado_a": "Siempre Soy un Animal Materno",
-      "tipo": "aproximado",
+      "asignado_a": "Siempre soy tu animal materno",
+      "tipo": "nuevo",
       "marcas": []
     },
     {
@@ -153,6 +165,13 @@
       "titulo_crudo": "Spider-Man: Un Nuevo (Nuevo) Día",
       "asignado_a": "Spider-Man: Un Nuevo (Nuevo) Día",
       "tipo": "nuevo",
+      "marcas": []
+    },
+    {
+      "cadena": "cinepolis",
+      "titulo_crudo": "Spider-Man: Un nuevo día",
+      "asignado_a": "Spider-Man: Un Nuevo (Nuevo) Día",
+      "tipo": "igual",
       "marcas": []
     },
     {
@@ -172,6 +191,13 @@
       "marcas": [
         "version extendida"
       ]
+    },
+    {
+      "cadena": "cinemark",
+      "titulo_crudo": "Titere Siniestro",
+      "asignado_a": "Títere Siniestro",
+      "tipo": "igual",
+      "marcas": []
     },
     {
       "cadena": "cinepolis",
