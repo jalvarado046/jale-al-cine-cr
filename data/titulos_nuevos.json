@@ -10,13 +10,6 @@
     },
     {
       "cadena": "magaly",
-      "titulo_crudo": "Bigger than us + Apaguemos este incendio juntos",
-      "asignado_a": "Bigger than us + Apaguemos este incendio juntos",
-      "tipo": "nuevo",
-      "marcas": []
-    },
-    {
-      "cadena": "magaly",
       "titulo_crudo": "Carmela y los caminantes",
       "asignado_a": "Carmela y los caminantes",
       "tipo": "nuevo",
@@ -140,13 +133,6 @@
       "titulo_crudo": "Spider-Man: Un Nuevo (Nuevo) Día",
       "asignado_a": "Spider-Man: Un Nuevo (Nuevo) Día",
       "tipo": "nuevo",
-      "marcas": []
-    },
-    {
-      "cadena": "cinepolis",
-      "titulo_crudo": "Spider-Man: Un nuevo día",
-      "asignado_a": "Spider-Man: Un Nuevo (Nuevo) Día",
-      "tipo": "igual",
       "marcas": []
     },
     {

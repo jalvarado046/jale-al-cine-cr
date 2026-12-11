@@ -1,47 +1,47 @@
 {
   "nova": {
     "nombre": "Nova Cinemas",
-    "ultimo_intento": "2026-12-10T01:45:01-06:00",
+    "ultimo_intento": "2026-12-10T23:59:28-06:00",
     "ok": true,
     "error": null,
-    "actualizado": "2026-12-10T01:45:01-06:00",
+    "actualizado": "2026-12-10T23:59:28-06:00",
     "avisos": [],
     "solicitudes": 1
   },
   "ccm": {
     "nombre": "CCM Cinemas",
-    "ultimo_intento": "2026-12-10T01:45:03-06:00",
+    "ultimo_intento": "2026-12-10T23:59:28-06:00",
     "ok": true,
     "error": null,
-    "actualizado": "2026-12-10T01:45:03-06:00",
+    "actualizado": "2026-12-10T23:59:28-06:00",
     "avisos": [],
-    "solicitudes": 173
+    "solicitudes": 147
   },
   "cinepolis": {
     "nombre": "Cinépolis",
-    "ultimo_intento": "2026-12-10T01:47:31-06:00",
+    "ultimo_intento": "2026-12-11T00:01:29-06:00",
     "ok": true,
     "error": null,
-    "actualizado": "2026-12-10T01:47:31-06:00",
+    "actualizado": "2026-12-11T00:01:29-06:00",
     "avisos": [],
-    "solicitudes": 116
+    "solicitudes": 96
   },
   "cinemark": {
     "nombre": "Cinemark",
-    "ultimo_intento": "2026-12-10T01:49:40-06:00",
+    "ultimo_intento": "2026-12-11T00:03:08-06:00",
     "ok": true,
     "error": null,
-    "actualizado": "2026-12-10T01:49:40-06:00",
+    "actualizado": "2026-12-11T00:03:08-06:00",
     "avisos": [],
     "solicitudes": 4
   },
   "magaly": {
     "nombre": "Cine Magaly",
-    "ultimo_intento": "2026-12-10T01:49:45-06:00",
+    "ultimo_intento": "2026-12-11T00:03:12-06:00",
     "ok": true,
     "error": null,
-    "actualizado": "2026-12-10T01:49:45-06:00",
+    "actualizado": "2026-12-11T00:03:12-06:00",
     "avisos": [],
-    "solicitudes": 13
+    "solicitudes": 12
   }
 }
