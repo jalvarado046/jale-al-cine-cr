@@ -9,13 +9,6 @@
       "marcas": []
     },
     {
-      "cadena": "magaly",
-      "titulo_crudo": "Carmela y los caminantes",
-      "asignado_a": "Carmela y los caminantes",
-      "tipo": "nuevo",
-      "marcas": []
-    },
-    {
       "cadena": "cinemark",
       "titulo_crudo": "Duna Parte Dos RE",
       "asignado_a": "Duna: Parte Dos",
@@ -70,13 +63,6 @@
       "cadena": "cinepolis",
       "titulo_crudo": "Minotauro",
       "asignado_a": "Minotauro",
-      "tipo": "nuevo",
-      "marcas": []
-    },
-    {
-      "cadena": "magaly",
-      "titulo_crudo": "Piel de asno",
-      "asignado_a": "Piel de asno",
       "tipo": "nuevo",
       "marcas": []
     },
@@ -157,13 +143,6 @@
       "cadena": "cinepolis",
       "titulo_crudo": "Títere Siniestro",
       "asignado_a": "Títere Siniestro",
-      "tipo": "nuevo",
-      "marcas": []
-    },
-    {
-      "cadena": "magaly",
-      "titulo_crudo": "¡Hola, Frida!",
-      "asignado_a": "¡Hola, Frida!",
       "tipo": "nuevo",
       "marcas": []
     }
