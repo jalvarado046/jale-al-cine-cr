@@ -33,13 +33,6 @@
     },
     {
       "cadena": "cinepolis",
-      "titulo_crudo": "El pequeño ninja",
-      "asignado_a": "El pequeño ninja",
-      "tipo": "nuevo",
-      "marcas": []
-    },
-    {
-      "cadena": "cinepolis",
       "titulo_crudo": "El ángel guardián",
       "asignado_a": "El ángel guardián",
       "tipo": "nuevo",
@@ -60,7 +53,7 @@
       "marcas": []
     },
     {
-      "cadena": "cinepolis",
+      "cadena": "magaly",
       "titulo_crudo": "Minotauro",
       "asignado_a": "Minotauro",
       "tipo": "nuevo",
@@ -135,14 +128,7 @@
     {
       "cadena": "cinemark",
       "titulo_crudo": "Titere Siniestro",
-      "asignado_a": "Títere Siniestro",
-      "tipo": "igual",
-      "marcas": []
-    },
-    {
-      "cadena": "cinepolis",
-      "titulo_crudo": "Títere Siniestro",
-      "asignado_a": "Títere Siniestro",
+      "asignado_a": "Titere Siniestro",
       "tipo": "nuevo",
       "marcas": []
     }
