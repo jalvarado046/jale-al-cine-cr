@@ -53,7 +53,7 @@
       "marcas": []
     },
     {
-      "cadena": "magaly",
+      "cadena": "cinepolis",
       "titulo_crudo": "Minotauro",
       "asignado_a": "Minotauro",
       "tipo": "nuevo",
@@ -128,7 +128,14 @@
     {
       "cadena": "cinemark",
       "titulo_crudo": "Titere Siniestro",
-      "asignado_a": "Titere Siniestro",
+      "asignado_a": "Títere Siniestro",
+      "tipo": "igual",
+      "marcas": []
+    },
+    {
+      "cadena": "cinepolis",
+      "titulo_crudo": "Títere Siniestro",
+      "asignado_a": "Títere Siniestro",
       "tipo": "nuevo",
       "marcas": []
     }
