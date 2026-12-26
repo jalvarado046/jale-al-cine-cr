@@ -30,6 +30,34 @@
       "marcas": []
     },
     {
+      "cadena": "cinemark",
+      "titulo_crudo": "Jumanji 3",
+      "asignado_a": "Jumanji 3",
+      "tipo": "nuevo",
+      "marcas": []
+    },
+    {
+      "cadena": "ccm",
+      "titulo_crudo": "Jumanji: En el Mundo real",
+      "asignado_a": "Jumanji: En el mundo real",
+      "tipo": "igual",
+      "marcas": []
+    },
+    {
+      "cadena": "cinepolis",
+      "titulo_crudo": "Jumanji: En el mundo real",
+      "asignado_a": "Jumanji: En el mundo real",
+      "tipo": "nuevo",
+      "marcas": []
+    },
+    {
+      "cadena": "nova",
+      "titulo_crudo": "Jumanji: en el mundo real",
+      "asignado_a": "Jumanji: En el mundo real",
+      "tipo": "igual",
+      "marcas": []
+    },
+    {
       "cadena": "magaly",
       "titulo_crudo": "Siempre soy tu animal materno",
       "asignado_a": "Siempre soy tu animal materno",
