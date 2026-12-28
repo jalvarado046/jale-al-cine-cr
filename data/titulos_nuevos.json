@@ -4,14 +4,14 @@
     {
       "cadena": "ccm",
       "titulo_crudo": "Angry Birds 3",
-      "asignado_a": "Angry Birds 3: La película",
-      "tipo": "aproximado",
+      "asignado_a": "Angry Birds 3",
+      "tipo": "nuevo",
       "marcas": []
     },
     {
-      "cadena": "cinepolis",
-      "titulo_crudo": "Angry Birds 3: La película",
-      "asignado_a": "Angry Birds 3: La película",
+      "cadena": "magaly",
+      "titulo_crudo": "Cobarde",
+      "asignado_a": "Cobarde",
       "tipo": "nuevo",
       "marcas": []
     },
@@ -41,6 +41,13 @@
       "titulo_crudo": "Jumanji: en el mundo real",
       "asignado_a": "Jumanji: En el mundo real",
       "tipo": "igual",
+      "marcas": []
+    },
+    {
+      "cadena": "magaly",
+      "titulo_crudo": "Los imperdonables",
+      "asignado_a": "Los imperdonables",
+      "tipo": "nuevo",
       "marcas": []
     },
     {
