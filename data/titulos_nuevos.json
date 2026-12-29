@@ -2,9 +2,23 @@
   "_ayuda": "Títulos que no están en scraper/alias.json. 'igual' / 'igual sin marcas' = mismo título (quitando RE, reestreno, Ext...), no hace falta hacer nada. 'aproximado' y 'aproximado por duración' = se unió por parecido: revisá que esté bien. 'nuevo' = quedó como película aparte; si es la misma que otra, agregalo a alias.json (o la palabra en inglés a '_palabras').",
   "titulos": [
     {
+      "cadena": "nova",
+      "titulo_crudo": "ANGRY BIRDS 3:  LA PELÍCULA",
+      "asignado_a": "Angry Birds 3: La película",
+      "tipo": "igual",
+      "marcas": []
+    },
+    {
       "cadena": "ccm",
       "titulo_crudo": "Angry Birds 3",
-      "asignado_a": "Angry Birds 3",
+      "asignado_a": "Angry Birds 3: La película",
+      "tipo": "aproximado",
+      "marcas": []
+    },
+    {
+      "cadena": "cinepolis",
+      "titulo_crudo": "Angry Birds 3: La película",
+      "asignado_a": "Angry Birds 3: La película",
       "tipo": "nuevo",
       "marcas": []
     },
@@ -49,6 +63,15 @@
       "asignado_a": "Los imperdonables",
       "tipo": "nuevo",
       "marcas": []
+    },
+    {
+      "cadena": "cinepolis",
+      "titulo_crudo": "RE: Duna: Parte Uno",
+      "asignado_a": "Duna: Parte Uno",
+      "tipo": "nuevo",
+      "marcas": [
+        "reestreno"
+      ]
     },
     {
       "cadena": "magaly",
